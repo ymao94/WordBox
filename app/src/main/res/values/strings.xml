@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">WordBox</string>
+    <string name="tab_review">Review</string>
+    <string name="tab_words">Words</string>
+    <string name="tab_settings">Settings</string>
+    <string name="new_word_label">New word</string>
+    <string name="add_word_button">Add word</string>
+    <string name="due_words_title">Due for review</string>
+    <string name="all_words_title">All words</string>
+    <string name="reviewed_button">Reviewed</string>
+    <string name="no_due_words">No words are due now.</string>
+    <string name="no_words_yet">No words yet. Add your first one.</string>
+    <string name="ai_sentence_title">AI Sentences for Today</string>
+    <string name="ai_sentence_description">Generate example sentences for words due today.</string>
+    <string name="ai_generate_button">Generate with Groq</string>
+    <string name="ai_generate_loading">Generating...</string>
+    <string name="ai_loading_message">Groq is writing your sentence list...</string>
+    <string name="ai_generated_at">Generated at: %1$s</string>
+    <string name="ai_language_summary">Target: %1$s  |  Home: %2$s</string>
+    <string name="language_settings_title">Language Settings</string>
+    <string name="target_language_label">Target language</string>
+    <string name="home_language_label">Home language</string>
+    <string name="language_settings_hint">Words are treated as target-language words; explanations use home language.</string>
+    <string name="save_settings_button">Save settings</string>
+    <string name="groq_settings_title">Groq Credentials</string>
+    <string name="groq_api_key_label">API key</string>
+    <string name="groq_base_url_label">Base URL</string>
+    <string name="groq_model_label">Model</string>
+    <string name="groq_save_button">Save</string>
+    <string name="groq_clear_key_button">Clear key</string>
+    <string name="groq_api_key_saved">API key saved: %1$s</string>
+    <string name="groq_api_key_missing">No API key saved yet.</string>
+    <string name="show_api_editor_button">Edit API key</string>
+    <string name="hide_api_editor_button">Hide API fields</string>
+</resources>
