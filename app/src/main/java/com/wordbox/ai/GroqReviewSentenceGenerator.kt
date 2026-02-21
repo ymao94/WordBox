@@ -103,12 +103,12 @@ class GroqReviewSentenceGenerator(
             words.forEach { appendLine("- $it") }
             appendLine()
             appendLine("Return strict JSON only, with this shape:")
-            appendLine("{\"items\":[{\"word\":\"...\",\"sentence\":\"...\",\"hint\":\"...\"}]}")
+            appendLine("{\"items\":[{\"word\":\"...\",\"sentence\":\"...\",\"translation\":\"...\"}]}")
             appendLine()
             appendLine("Rules:")
             appendLine("- sentence must be in $targetLanguage and should be 8-18 words.")
-            appendLine("- hint must be in $homeLanguage and should explain the word meaning/nuance.")
-            appendLine("- hint should be under 16 words.")
+            appendLine("- translation must be in $homeLanguage and should explain the word meaning/nuance.")
+            appendLine("- translation should be in the form as in a dictionary.")
             appendLine("- Do not output markdown or extra text.")
         }
 
