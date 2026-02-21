@@ -531,7 +531,7 @@ private fun AiSentenceCard(item: ReviewSentence) {
             Text(text = item.sentence, style = MaterialTheme.typography.bodyLarge)
             if (item.hint.isNotBlank()) {
                 Text(
-                    text = "Hint: ${item.hint}",
+                    text = "Translation: ${item.hint}",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }

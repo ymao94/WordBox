@@ -139,7 +139,8 @@ class GroqReviewSentenceGenerator(
                 val item = items.optJSONObject(index) ?: continue
                 val word = item.optString("word").trim()
                 val sentence = item.optString("sentence").trim()
-                val hint = item.optString("hint").trim()
+                val hint = item.optString("translation").trim()
+                    .ifBlank { item.optString("hint").trim() }
                 if (word.isBlank() || sentence.isBlank()) continue
                 put(word.lowercase(), ReviewSentence(word = word, sentence = sentence, hint = hint))
             }
