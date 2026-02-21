@@ -17,6 +17,7 @@ WordBox is an Android app that stores every word you add with its input timestam
 - Three-tab UI (`Review`, `Words`, `Settings`).
 - API key is edited in `Settings` and can stay hidden.
 - Target/home language settings control generation language behavior.
+- Word list backup and restore via JSON file (`Settings` tab), including timestamps and review progress.
 
 ## Ebbinghaus-style intervals
 
@@ -53,6 +54,15 @@ GROQ_MODEL=llama-3.1-8b-instant
 ```
 
 If no API key is set, the app will still run but AI sentence generation is disabled.
+
+## Backup and Restore Word List
+
+In app `Settings` tab:
+
+1. Tap `Save List` and choose where to store the backup file.
+2. Later (including after reinstall), tap `Load List` and pick that backup file.
+
+Loading a backup replaces the current word table with the backup content.
 
 ## Open and run
 

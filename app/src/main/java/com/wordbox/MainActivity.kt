@@ -15,9 +15,21 @@ import com.wordbox.ui.WordViewModelFactory
 import com.wordbox.ui.theme.WordBoxTheme
 
 class MainActivity : ComponentActivity() {
+    private var wordViewModel: WordViewModel? = null
+
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { }
+    private val exportBackupLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        wordViewModel?.exportWordList(uri)
+    }
+    private val importBackupLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        wordViewModel?.importWordList(uri)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,10 +42,20 @@ class MainActivity : ComponentActivity() {
                     factory = WordViewModelFactory(
                         repository = app.repository,
                         reviewSentenceGenerator = app.reviewSentenceGenerator,
-                        credentialStore = app.groqCredentialStore
+                        credentialStore = app.groqCredentialStore,
+                        backupManager = app.wordBackupManager
                     )
                 )
-                WordBoxScreen(viewModel = viewModel)
+                wordViewModel = viewModel
+                WordBoxScreen(
+                    viewModel = viewModel,
+                    onRequestExportBackup = {
+                        exportBackupLauncher.launch(defaultBackupFilename())
+                    },
+                    onRequestImportBackup = {
+                        importBackupLauncher.launch(arrayOf("application/json", "text/json"))
+                    }
+                )
             }
         }
     }
@@ -49,5 +71,9 @@ class MainActivity : ComponentActivity() {
             return
         }
         notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    private fun defaultBackupFilename(): String {
+        return "wordbox_backup_${java.time.LocalDate.now()}.json"
     }
 }

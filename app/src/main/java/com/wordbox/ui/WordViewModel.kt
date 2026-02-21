@@ -1,5 +1,6 @@
 package com.wordbox.ui
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -9,6 +10,7 @@ import com.wordbox.ai.GroqCredentials
 import com.wordbox.ai.LanguagePreferences
 import com.wordbox.ai.ReviewSentence
 import com.wordbox.ai.ReviewSentenceGenerator
+import com.wordbox.data.WordBackupManager
 import com.wordbox.data.WordEntity
 import com.wordbox.data.WordRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +24,11 @@ data class AiSentenceUiState(
     val items: List<ReviewSentence> = emptyList(),
     val errorMessage: String? = null,
     val generatedAtEpochMillis: Long? = null
+)
+
+data class BackupUiState(
+    val isBusy: Boolean = false,
+    val statusMessage: String? = null
 )
 
 data class GroqSettingsUiState(
@@ -43,7 +50,8 @@ data class GroqSettingsUiState(
 class WordViewModel(
     private val repository: WordRepository,
     private val reviewSentenceGenerator: ReviewSentenceGenerator,
-    private val credentialStore: GroqCredentialStore
+    private val credentialStore: GroqCredentialStore,
+    private val backupManager: WordBackupManager
 ) : ViewModel() {
     val allWords = repository
         .observeAllWords()
@@ -58,6 +66,9 @@ class WordViewModel(
 
     private val _groqSettingsState = MutableStateFlow(credentialStore.load().toUiState())
     val groqSettingsState: StateFlow<GroqSettingsUiState> = _groqSettingsState
+
+    private val _backupUiState = MutableStateFlow(BackupUiState())
+    val backupUiState: StateFlow<BackupUiState> = _backupUiState
 
     fun addWord(text: String) {
         viewModelScope.launch {
@@ -224,6 +235,52 @@ class WordViewModel(
         }
     }
 
+    fun exportWordList(uri: Uri?) {
+        if (uri == null) {
+            _backupUiState.value = BackupUiState(statusMessage = "Save canceled.")
+            return
+        }
+        viewModelScope.launch {
+            _backupUiState.value = BackupUiState(isBusy = true)
+            runCatching { backupManager.exportToUri(uri) }
+                .onSuccess { count ->
+                    _backupUiState.value = BackupUiState(
+                        isBusy = false,
+                        statusMessage = "Saved $count words to backup."
+                    )
+                }
+                .onFailure { throwable ->
+                    _backupUiState.value = BackupUiState(
+                        isBusy = false,
+                        statusMessage = throwable.message ?: "Failed to save word backup."
+                    )
+                }
+        }
+    }
+
+    fun importWordList(uri: Uri?) {
+        if (uri == null) {
+            _backupUiState.value = BackupUiState(statusMessage = "Load canceled.")
+            return
+        }
+        viewModelScope.launch {
+            _backupUiState.value = BackupUiState(isBusy = true)
+            runCatching { backupManager.importFromUri(uri) }
+                .onSuccess { count ->
+                    _backupUiState.value = BackupUiState(
+                        isBusy = false,
+                        statusMessage = "Loaded $count words from backup."
+                    )
+                }
+                .onFailure { throwable ->
+                    _backupUiState.value = BackupUiState(
+                        isBusy = false,
+                        statusMessage = throwable.message ?: "Failed to load word backup."
+                    )
+                }
+        }
+    }
+
     private fun GroqSettingsUiState.toAppSettings(): GroqAppSettings {
         return GroqAppSettings(
             credentials = GroqCredentials(
@@ -257,12 +314,18 @@ class WordViewModel(
 class WordViewModelFactory(
     private val repository: WordRepository,
     private val reviewSentenceGenerator: ReviewSentenceGenerator,
-    private val credentialStore: GroqCredentialStore
+    private val credentialStore: GroqCredentialStore,
+    private val backupManager: WordBackupManager
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(WordViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return WordViewModel(repository, reviewSentenceGenerator, credentialStore) as T
+            return WordViewModel(
+                repository = repository,
+                reviewSentenceGenerator = reviewSentenceGenerator,
+                credentialStore = credentialStore,
+                backupManager = backupManager
+            ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }

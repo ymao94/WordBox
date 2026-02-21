@@ -57,6 +57,15 @@ class WordRepository(
         )
     }
 
+    suspend fun snapshotWords(): List<WordEntity> = dao.getAllWords()
+
+    suspend fun replaceAllWords(words: List<WordEntity>) {
+        dao.deleteAllWords()
+        if (words.isNotEmpty()) {
+            dao.insertWords(words)
+        }
+    }
+
     suspend fun dueWordCount(nowMillis: Long): Int = dao.countDueWords(nowMillis)
 
     private fun tickerFlow(intervalMillis: Long): Flow<Unit> = flow {

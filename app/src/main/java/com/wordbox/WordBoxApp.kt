@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.wordbox.ai.GroqCredentialStore
 import com.wordbox.ai.GroqReviewSentenceGenerator
 import com.wordbox.ai.ReviewSentenceGenerator
+import com.wordbox.data.WordBackupManager
 import com.wordbox.data.WordBoxDatabase
 import com.wordbox.data.WordRepository
 import com.wordbox.notifications.NotificationHelper
@@ -21,6 +22,13 @@ class WordBoxApp : Application() {
 
     val repository: WordRepository by lazy {
         WordRepository(database.wordDao())
+    }
+
+    val wordBackupManager: WordBackupManager by lazy {
+        WordBackupManager(
+            context = this,
+            repository = repository
+        )
     }
 
     val groqCredentialStore: GroqCredentialStore by lazy {

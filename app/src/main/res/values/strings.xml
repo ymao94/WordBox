@@ -32,4 +32,9 @@
     <string name="groq_api_key_missing">No API key saved yet.</string>
     <string name="show_api_editor_button">Edit API key</string>
     <string name="hide_api_editor_button">Hide API fields</string>
+    <string name="word_backup_title">Word List Backup</string>
+    <string name="word_backup_description">Save your full word list to a JSON file and load it later (for example after reinstall).</string>
+    <string name="word_backup_save_button">Save List</string>
+    <string name="word_backup_load_button">Load List</string>
+    <string name="word_backup_working">Processing backup file...</string>
 </resources>

@@ -47,11 +47,16 @@ private enum class ScreenTab(val titleRes: Int) {
 }
 
 @Composable
-fun WordBoxScreen(viewModel: WordViewModel) {
+fun WordBoxScreen(
+    viewModel: WordViewModel,
+    onRequestExportBackup: () -> Unit,
+    onRequestImportBackup: () -> Unit
+) {
     val dueWords by viewModel.dueWords.collectAsStateWithLifecycle()
     val allWords by viewModel.allWords.collectAsStateWithLifecycle()
     val aiSentenceState by viewModel.aiSentenceState.collectAsStateWithLifecycle()
     val groqSettingsState by viewModel.groqSettingsState.collectAsStateWithLifecycle()
+    val backupUiState by viewModel.backupUiState.collectAsStateWithLifecycle()
 
     var input by rememberSaveable { mutableStateOf("") }
     var selectedTabName by rememberSaveable { mutableStateOf(ScreenTab.REVIEW.name) }
@@ -104,11 +109,14 @@ fun WordBoxScreen(viewModel: WordViewModel) {
                 ScreenTab.SETTINGS -> {
                     SettingsTabContent(
                         state = groqSettingsState,
+                        backupUiState = backupUiState,
                         onHomeLanguageChange = viewModel::updateHomeLanguage,
                         onTargetLanguageChange = viewModel::updateTargetLanguage,
                         onApiKeyChange = viewModel::updateGroqApiKey,
                         onBaseUrlChange = viewModel::updateGroqBaseUrl,
                         onModelChange = viewModel::updateGroqModel,
+                        onExportWordBackup = onRequestExportBackup,
+                        onImportWordBackup = onRequestImportBackup,
                         onShowApiEditor = viewModel::showGroqApiEditor,
                         onHideApiEditor = viewModel::hideGroqApiEditor,
                         onSave = viewModel::saveGroqSettings,
@@ -286,11 +294,14 @@ private fun WordsTabContent(allWords: List<WordEntity>) {
 @Composable
 private fun SettingsTabContent(
     state: GroqSettingsUiState,
+    backupUiState: BackupUiState,
     onHomeLanguageChange: (String) -> Unit,
     onTargetLanguageChange: (String) -> Unit,
     onApiKeyChange: (String) -> Unit,
     onBaseUrlChange: (String) -> Unit,
     onModelChange: (String) -> Unit,
+    onExportWordBackup: () -> Unit,
+    onImportWordBackup: () -> Unit,
     onShowApiEditor: () -> Unit,
     onHideApiEditor: () -> Unit,
     onSave: () -> Unit,
@@ -413,6 +424,61 @@ private fun SettingsTabContent(
                     }
 
                     state.statusMessage?.let { message ->
+                        Text(
+                            text = message,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            }
+        }
+
+        item {
+            SectionHeader(text = stringResource(R.string.word_backup_title))
+        }
+
+        item {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.word_backup_description),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Button(
+                            onClick = onExportWordBackup,
+                            enabled = !backupUiState.isBusy
+                        ) {
+                            Text(stringResource(R.string.word_backup_save_button))
+                        }
+                        Button(
+                            onClick = onImportWordBackup,
+                            enabled = !backupUiState.isBusy
+                        ) {
+                            Text(stringResource(R.string.word_backup_load_button))
+                        }
+                    }
+
+                    if (backupUiState.isBusy) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            CircularProgressIndicator()
+                            Text(stringResource(R.string.word_backup_working))
+                        }
+                    }
+
+                    backupUiState.statusMessage?.let { message ->
                         Text(
                             text = message,
                             style = MaterialTheme.typography.bodySmall
